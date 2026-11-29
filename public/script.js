@@ -1,9 +1,9 @@
+
 // StickScene - Main application script
 
 const tabs = document.querySelectorAll(".tab");
 const panels = document.querySelectorAll(".panel");
 
-// Switch between app tabs
 tabs.forEach(tab => {
   tab.addEventListener("click", () => {
     tabs.forEach(item => item.classList.remove("active"));
@@ -19,7 +19,6 @@ tabs.forEach(tab => {
   });
 });
 
-// Display messages
 function showMessage(container, title, message) {
   container.innerHTML = `
     <div class="empty-icon">✦</div>
@@ -70,10 +69,14 @@ document.getElementById("generateImage").addEventListener("click", async () => {
     result.innerHTML = `
       <h3>Your StickScene image</h3>
       <img src="${imageUrl}" alt="Generated 2D stickman image">
+
       <p>Your image is ready!</p>
-      <a href="${imageUrl}" download="stickscene-image.png" class="download-btn">
-        Download Image
+
+      <a href="${imageUrl}" target="_blank" class="download-btn">
+        Open Image to Save
       </a>
+
+      <p>On your iPhone, open the image, tap Share, then Save Image.</p>
     `;
 
   } catch (error) {
@@ -100,5 +103,3 @@ document.getElementById("generateStory").addEventListener("click", () => {
     "The single-image generator is our first working feature. We'll build scene-by-scene generation next."
   );
 });
-
-
