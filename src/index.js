@@ -1,7 +1,7 @@
 // StickScene - Cloudflare Worker
 
 async function generateStoryWithAI(story, sceneCount, durationSeconds, env) {
-  const model = "@cf/zai-org/glm-5.3";
+  const model = "@cf/zai-org/glm-4.7-flash";
 
   const systemPrompt = `
 You are the story planner for StickScene, a 2D stickman video creator.
