@@ -1,3 +1,4 @@
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -25,7 +26,7 @@ export default {
 
         if (!env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_API_TOKEN) {
           return Response.json(
-            { error: "Cloudflare AI credentials are not configured yet." },
+            { error: "Cloudflare AI credentials are not configured." },
             { status: 500 }
           );
         }
@@ -52,11 +53,26 @@ export default {
           );
         }
 
-        const imageData = await response.arrayBuffer();
+        const data = await response.json();
+        const imageBase64 = data.result?.image;
 
-        return new Response(imageData, {
+        if (!imageBase64) {
+          return Response.json(
+            { error: "The AI did not return an image." },
+            { status: 502 }
+          );
+        }
+
+        const binary = atob(imageBase64);
+        const imageBytes = new Uint8Array(binary.length);
+
+        for (let i = 0; i < binary.length; i++) {
+          imageBytes[i] = binary.charCodeAt(i);
+        }
+
+        return new Response(imageBytes, {
           headers: {
-            "Content-Type": response.headers.get("Content-Type") || "image/png",
+            "Content-Type": "image/png",
             "Cache-Control": "no-store"
           }
         });
