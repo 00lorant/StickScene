@@ -4,7 +4,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-11-29",
   "vars": {
-    "CLOUDFLARE_ACCOUNT_ID": "PASTE_YOUR_ACCOUNT_ID_HERE"
+    "CLOUDFLARE_ACCOUNT_ID":500f12d4ec4f5c664b92c278d0c8a486
   },
   "assets": {
     "directory": "./public",
