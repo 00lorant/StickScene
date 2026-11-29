@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10101a">
+  <title>StickScene - AI Stickman Studio</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>StickScene</h1>
+        <p>AI Stickman Studio</p>
+      </div>
+    </div>
+    <span class="status"><span></span> Studio</span>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <span class="eyebrow">YOUR CREATIVE STUDIO</span>
+      <h2>Bring your stories<br>to <span>life.</span></h2>
+      <p>Create detailed 2D stickman artwork and turn your ideas into scenes.</p>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="single">Single Image</button>
+      <button class="tab" data-tab="story">Story Generator</button>
+    </nav>
+
+    <section id="single" class="panel active">
+      <div class="section-heading">
+        <h2>Create an image</h2>
+        <p>Describe the stickman image you want to create.</p>
+      </div>
+
+      <label for="imagePrompt">Image description</label>
+      <textarea id="imagePrompt" placeholder="Example: A detailed 2D stickman standing in a city at night, wearing a hoodie, with glowing street lights..."></textarea>
+
+      <button class="generate-btn" id="generateImage">
+        Generate Image
+      </button>
+
+      <div class="result-box" id="imageResult">
+        <div class="empty-icon">✦</div>
+        <h3>Your image will appear here</h3>
+        <p>Describe your idea and start creating.</p>
+      </div>
+    </section>
+
+    <section id="story" class="panel">
+      <div class="section-heading">
+        <h2>Story generator</h2>
+        <p>Turn a story into a collection of 2D scenes.</p>
+      </div>
+
+      <label for="storyPrompt">Your story</label>
+      <textarea id="storyPrompt" placeholder="Write your story here..."></textarea>
+
+      <label for="sceneCount">Number of scenes</label>
+      <select id="sceneCount">
+        <option value="4">4 scenes</option>
+        <option value="6" selected>6 scenes</option>
+        <option value="8">8 scenes</option>
+        <option value="10">10 scenes</option>
+      </select>
+
+      <button class="generate-btn" id="generateStory">
+        Create Story Scenes
+      </button>
+
+      <div class="result-box" id="storyResult">
+        <div class="empty-icon">▧</div>
+        <h3>Your scenes will appear here</h3>
+        <p>Your story workspace.</p>
+      </div>
+    </section>
+
+    <section class="coming-soon">
+      <h2>More creative tools</h2>
+      <div class="feature-grid">
+        <div class="feature">
+          <span>🎬</span>
+          <h3>Animation</h3>
+          <p>Bring your scenes to life.</p>
+          <small>Coming soon</small>
+        </div>
+        <div class="feature">
+          <span>🎙️</span>
+          <h3>Voiceovers</h3>
+          <p>Add narration to your stories.</p>
+          <small>Coming soon</small>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>StickScene © 2026</p>
+    <p>Made for creators.</p>
+  </footer>
+
+  <script src="/script.js"></script>
+</body>
+</html>
