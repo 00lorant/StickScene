@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32,30 +33,31 @@
       <button class="tab active" data-tab="single">Single Image</button>
       <button class="tab" data-tab="story">Story Generator</button>
     </nav>
-    <!-- Selected Character -->
-<section class="character-card">
-  <div class="section-heading">
-    <h2>Your character</h2>
-    <p>This character will be used throughout your images and stories.</p>
-  </div>
 
-  <div class="character-preview">
-    <svg viewBox="0 0 120 170" width="110" height="150">
-      <circle cx="60" cy="30" r="23" fill="white" stroke="black" stroke-width="3"/>
-      <circle cx="52" cy="27" r="2.5" fill="black"/>
-      <circle cx="68" cy="27" r="2.5" fill="black"/>
-      <path d="M52 39 Q60 45 68 39" fill="none" stroke="black" stroke-width="2"/>
-      <path d="M60 53 L60 112" stroke="black" stroke-width="4" stroke-linecap="round"/>
-      <path d="M60 67 L28 94 M60 67 L92 94" stroke="black" stroke-width="4" stroke-linecap="round"/>
-      <path d="M60 112 L35 155 M60 112 L85 155" stroke="black" stroke-width="4" stroke-linecap="round"/>
-    </svg>
-    <div>
-      <h3>Classic Stickman</h3>
-      <p>2D cartoon • Black outlines • White head</p>
-      <strong>✓ Selected</strong>
-    </div>
-  </div>
-</section>
+    <section class="character-card">
+      <div class="section-heading">
+        <h2>Your character</h2>
+        <p>This character will be used throughout your images and stories.</p>
+      </div>
+
+      <div class="character-preview">
+        <svg viewBox="0 0 120 170" width="110" height="150">
+          <circle cx="60" cy="30" r="23" fill="white" stroke="black" stroke-width="3"/>
+          <circle cx="52" cy="27" r="2.5" fill="black"/>
+          <circle cx="68" cy="27" r="2.5" fill="black"/>
+          <path d="M52 39 Q60 45 68 39" fill="none" stroke="black" stroke-width="2"/>
+          <path d="M60 53 L60 112" stroke="black" stroke-width="4" stroke-linecap="round"/>
+          <path d="M60 67 L28 94 M60 67 L92 94" stroke="black" stroke-width="4" stroke-linecap="round"/>
+          <path d="M60 112 L35 155 M60 112 L85 155" stroke="black" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h3>Classic Stickman</h3>
+          <p>2D cartoon • Black outlines • White head</p>
+          <strong>✓ Selected</strong>
+        </div>
+      </div>
+    </section>
+
     <section id="single" class="panel active">
       <div class="section-heading">
         <h2>Create an image</h2>
@@ -63,7 +65,7 @@
       </div>
 
       <label for="imagePrompt">Image description</label>
-      <textarea id="imagePrompt" placeholder="Example: A detailed 2D stickman standing in a city at night, wearing a hoodie, with glowing street lights..."></textarea>
+      <textarea id="imagePrompt" placeholder="Describe your stickman image..."></textarea>
 
       <button class="generate-btn" id="generateImage">
         Generate Image
@@ -92,6 +94,16 @@
         <option value="8">8 scenes</option>
         <option value="10">10 scenes</option>
       </select>
+
+      <label for="durationSeconds">Duration per clip</label>
+      <select id="durationSeconds">
+        <option value="5">5 seconds per clip</option>
+        <option value="10" selected>10 seconds per clip</option>
+      </select>
+
+      <p class="duration-note">
+        Your total video length will depend on the number of scenes and clip duration.
+      </p>
 
       <button class="generate-btn" id="generateStory">
         Create Story Scenes
