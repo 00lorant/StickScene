@@ -20,11 +20,15 @@ tabs.forEach(tab => {
 });
 
 function showMessage(container, title, message) {
-  container.innerHTML = `
-    <div class="empty-icon">✦</div>
-    <h3>${title}</h3>
-    <p>${message}</p>
-  `;
+  container.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = message;
+
+  container.append(heading, paragraph);
 }
 
 // Generate a single image
@@ -66,18 +70,29 @@ document.getElementById("generateImage").addEventListener("click", async () => {
     const imageBlob = await response.blob();
     const imageUrl = URL.createObjectURL(imageBlob);
 
-    result.innerHTML = `
-      <h3>Your StickScene image</h3>
-      <img src="${imageUrl}" alt="Generated 2D stickman image">
+    result.replaceChildren();
 
-      <p>Your image is ready!</p>
+    const heading = document.createElement("h3");
+    heading.textContent = "Your StickScene image";
 
-      <a href="${imageUrl}" target="_blank" class="download-btn">
-        Open Image to Save
-      </a>
+    const image = document.createElement("img");
+    image.src = imageUrl;
+    image.alt = "Generated 2D stickman image";
 
-      <p>On your iPhone, open the image, tap Share, then Save Image.</p>
-    `;
+    const ready = document.createElement("p");
+    ready.textContent = "Your image is ready!";
+
+    const link = document.createElement("a");
+    link.href = imageUrl;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.className = "download-btn";
+    link.textContent = "Open Image to Save";
+
+    const instructions = document.createElement("p");
+    instructions.textContent = "On your iPhone, open the image, tap Share, then Save Image.";
+
+    result.append(heading, image, ready, link, instructions);
 
   } catch (error) {
     showMessage(result, "Something went wrong", error.message);
@@ -87,9 +102,13 @@ document.getElementById("generateImage").addEventListener("click", async () => {
   }
 });
 
-// Story generator placeholder
-document.getElementById("generateStory").addEventListener("click", () => {
+// Generate story scenes
+document.getElementById("generateStory").addEventListener("click", async () => {
   const story = document.getElementById("storyPrompt").value.trim();
+  const sceneCount = Number(document.getElementById("sceneCount").value);
+  const durationSeconds = Number(document.getElementById("durationSeconds").value);
+
+  const button = document.getElementById("generateStory");
   const result = document.getElementById("storyResult");
 
   if (!story) {
@@ -97,10 +116,79 @@ document.getElementById("generateStory").addEventListener("click", () => {
     return;
   }
 
-  showMessage(
-    result,
-    "Story generator coming next!",
-    "The single-image generator is our first working feature. We'll build scene-by-scene generation next."
-  );
-});
+  button.disabled = true;
+  button.textContent = "Creating story...";
+  showMessage(result, "Creating your scenes...", "StickScene is planning your story and narration.");
 
+  try {
+    const response = await fetch("/api/generate-story", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        story,
+        sceneCount,
+        durationSeconds
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.details || data.error || "Story generation failed.");
+    }
+
+    result.replaceChildren();
+
+    const title = document.createElement("h2");
+    title.textContent = data.title || "Your StickScene Story";
+    result.appendChild(title);
+
+    const summary = document.createElement("p");
+    summary.textContent =
+      `${data.scenes.length} scenes • ${durationSeconds} seconds each • ${data.totalDurationSeconds} seconds total`;
+    result.appendChild(summary);
+
+    data.scenes.forEach(scene => {
+      const card = document.createElement("article");
+      card.className = "scene-card";
+
+      const heading = document.createElement("h3");
+      heading.textContent =
+        `Scene ${scene.sceneNumber} — ${scene.durationSeconds} seconds`;
+
+      card.appendChild(heading);
+
+      const fields = [
+        ["Voiceover", scene.narration],
+        ["Character action", scene.characterAction],
+        ["Background", scene.background],
+        ["Image prompt", scene.imagePrompt],
+        ["Animation prompt", scene.animationPrompt]
+      ];
+
+      fields.forEach(([label, value]) => {
+        const section = document.createElement("div");
+        section.className = "scene-detail";
+
+        const fieldHeading = document.createElement("strong");
+        fieldHeading.textContent = label;
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = value || "Not provided.";
+
+        section.append(fieldHeading, paragraph);
+        card.appendChild(section);
+      });
+
+      result.appendChild(card);
+    });
+
+  } catch (error) {
+    showMessage(result, "Story generation failed", error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create Story Scenes";
+  }
+});
