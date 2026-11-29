@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StickScene AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="logo">Stick<span>Scene</span></div>
+        <div class="status">AI STUDIO</div>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <p class="eyebrow">YOUR CREATIVE STICKMAN STUDIO</p>
+            <h1>Bring your stories<br>to <span>life.</span></h1>
+            <p class="subtitle">
+                Create detailed 2D stickman characters, story scenes,
+                animations and voiceovers in one place.
+            </p>
+        </section>
+
+        <section class="workspace">
+
+            <div class="tabs">
+                <button class="tab active" id="imageTab"
+                    onclick="showTab('image')">
+                    Single Image
+                </button>
+                <button class="tab" id="storyTab"
+                    onclick="showTab('story')">
+                    Story Generator
+                </button>
+            </div>
+
+            <div id="imagePanel" class="panel">
+                <h2>Create a Stickman Image</h2>
+                <p class="description">
+                    Describe the character or scene you want to create.
+                </p>
+
+                <label for="imagePrompt">Image description</label>
+                <textarea id="imagePrompt"
+                    placeholder="Example: A detailed 2D stickman detective wearing a black coat, standing in a dark city street..."></textarea>
+
+                <button class="generate-btn" onclick="generateImage()">
+                    Generate Image
+                </button>
+            </div>
+
+            <div id="storyPanel" class="panel hidden">
+                <h2>Turn Your Story Into Scenes</h2>
+                <p class="description">
+                    Enter a story and create consistent stickman scenes.
+                </p>
+
+                <label for="storyPrompt">Your story</label>
+                <textarea id="storyPrompt"
+                    placeholder="Write your story here..."></textarea>
+
+                <div class="settings">
+                    <div>
+                        <label for="sceneCount">Number of scenes</label>
+                        <select id="sceneCount">
+                            <option value="4">4 scenes</option>
+                            <option value="6" selected>6 scenes</option>
+                            <option value="8">8 scenes</option>
+                            <option value="10">10 scenes</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="artStyle">Art style</label>
+                        <select id="artStyle">
+                            <option value="detailed 2D stickman">
+                                Detailed 2D
+                            </option>
+                            <option value="cartoon 2D stickman">
+                                Cartoon 2D
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="generate-btn" onclick="generateStory()">
+                    Generate Story Scenes
+                </button>
+            </div>
+
+        </section>
+
+        <section class="results">
+            <div class="results-heading">
+                <div>
+                    <h2>Your Creations</h2>
+                    <p class="description">Your generated content will appear here.</p>
+                </div>
+            </div>
+
+            <div id="loading" class="message hidden">
+                Working on your creation...
+            </div>
+
+            <div id="results" class="results-grid">
+                <div class="empty-state">
+                    <div class="empty-icon">✦</div>
+                    <h3>Nothing here yet</h3>
+                    <p>Your images and story scenes will appear here.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="coming-soon">
+            <h2>More creative tools</h2>
+            <div class="feature-grid">
+                <div class="feature">
+                    <span>🎬</span>
+                    <h3>Animation</h3>
+                    <p>Turn your scenes into videos.</p>
+                </div>
+                <div class="feature">
+                    <span>🎙️</span>
+                    <h3>Voiceovers</h3>
+                    <p>Add narration to your stories.</p>
+                </div>
+                <div class="feature">
+                    <span>🎨</span>
+                    <h3>Character consistency</h3>
+                    <p>Keep your stickman looking the same.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>StickScene AI · Create something amazing.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
