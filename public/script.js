@@ -101,14 +101,4 @@ document.getElementById("generateStory").addEventListener("click", () => {
   );
 });
 
-.download-btn {
-  display: inline-block;
-  margin-top: 15px;
-  padding: 12px 20px;
-  background: #7040dc;
-  color: white;
-  text-decoration: none;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: bold;
-}
+
