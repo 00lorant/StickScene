@@ -11,7 +11,7 @@ export default {
       });
     }
 
-    // Generate a stickman image
+    // Generate an image using the selected Classic Stickman
     if (url.pathname === "/api/generate-image" && request.method === "POST") {
       try {
         const body = await request.json();
@@ -31,6 +31,20 @@ export default {
           );
         }
 
+        const characterDesign = `
+          Use this exact main character design:
+          one simple 2D stickman, one white circular head,
+          thin black outline around the head, two small black
+          circular eyes, a simple curved black smile,
+          thin black stick body, thin black arms and legs,
+          no hair, no clothes, no accessories.
+          Keep the same head, face, body proportions and
+          line thickness in every image.
+          Do not redesign the character.
+          Do not add other main characters.
+          Detailed clean 2D cartoon illustration.
+        `;
+
         const response = await fetch(
           `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
           {
@@ -40,7 +54,7 @@ export default {
               "Content-Type": "application/json"
             },
             body: JSON.stringify({
-              prompt: `Detailed 2D stickman illustration, clean professional cartoon art, consistent character design, clear outlines, polished colors. ${prompt}`
+              prompt: `${characterDesign} Scene description: ${prompt}`
             })
           }
         );
@@ -89,3 +103,4 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
+
