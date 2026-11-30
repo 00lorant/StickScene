@@ -363,3 +363,133 @@ footer {
   font-size: 13px;
   font-weight: bold;
 }
+/* Scene background and character layers */
+.scene-visual {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.scene-visual > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scene-character {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  width: 25%;
+  max-width: 120px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.scene-character svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Character movement */
+.stickman-body {
+  transform-box: view-box;
+  transform-origin: 60px 112px;
+}
+
+.stickman-arm-left,
+.stickman-arm-right {
+  transform-box: view-box;
+  transform-origin: 60px 67px;
+}
+
+.stickman-leg-left,
+.stickman-leg-right {
+  transform-box: view-box;
+  transform-origin: 60px 112px;
+}
+
+/* Idle */
+.action-idle .stickman-body {
+  animation: stickman-idle 2s ease-in-out infinite;
+}
+
+/* Walking */
+.action-walk .stickman-arm-left,
+.action-walk .stickman-leg-right {
+  animation: walk-forward 0.5s ease-in-out infinite alternate;
+}
+
+.action-walk .stickman-arm-right,
+.action-walk .stickman-leg-left {
+  animation: walk-backward 0.5s ease-in-out infinite alternate;
+}
+
+/* Running */
+.action-run .stickman-arm-left,
+.action-run .stickman-leg-right {
+  animation: walk-forward 0.25s ease-in-out infinite alternate;
+}
+
+.action-run .stickman-arm-right,
+.action-run .stickman-leg-left {
+  animation: walk-backward 0.25s ease-in-out infinite alternate;
+}
+
+.action-run .stickman-body {
+  animation: running-bounce 0.25s ease-in-out infinite alternate;
+}
+
+/* Jumping */
+.action-jump .stickman-body {
+  animation: stickman-jump 0.8s ease-in-out infinite;
+}
+
+/* Waving */
+.action-wave .stickman-arm-right {
+  animation: stickman-wave 0.5s ease-in-out infinite alternate;
+}
+
+/* Talking */
+.action-talk .stickman-body {
+  animation: stickman-talk 0.45s ease-in-out infinite alternate;
+}
+
+/* Animation keyframes */
+@keyframes stickman-idle {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+
+@keyframes walk-forward {
+  from { transform: rotate(-25deg); }
+  to { transform: rotate(25deg); }
+}
+
+@keyframes walk-backward {
+  from { transform: rotate(25deg); }
+  to { transform: rotate(-25deg); }
+}
+
+@keyframes running-bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-7px); }
+}
+
+@keyframes stickman-jump {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-35px); }
+}
+
+@keyframes stickman-wave {
+  from { transform: rotate(-15deg); }
+  to { transform: rotate(-100deg); }
+}
+
+@keyframes stickman-talk {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4px); }
+}
