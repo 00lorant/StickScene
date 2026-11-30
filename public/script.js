@@ -214,8 +214,9 @@ document.getElementById("generateStory").addEventListener("click", async () => {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              prompt: `${item.scene.imagePrompt}. Character action: ${item.scene.characterAction}. Background: ${item.scene.background}.`
-            })
+              prompt: item.scene.background,
+              backgroundOnly: true
+           })
           });
 
           if (!imageResponse.ok) {
