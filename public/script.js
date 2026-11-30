@@ -232,17 +232,88 @@ document.getElementById("generateStory").addEventListener("click", async () => {
           const imageUrl = URL.createObjectURL(imageBlob);
 
           const image = document.createElement("img");
-          image.src = imageUrl;
-          image.alt = `StickScene image for scene ${item.scene.sceneNumber}`;
+image.src = imageUrl;
+image.alt = `StickScene background for scene ${item.scene.sceneNumber}`;
 
-          const saveLink = document.createElement("a");
-          saveLink.href = imageUrl;
-          saveLink.target = "_blank";
-          saveLink.rel = "noopener";
-          saveLink.className = "download-btn";
-          saveLink.textContent = `Open Scene ${item.scene.sceneNumber} Image to Save`;
+const sceneVisual = document.createElement("div");
+sceneVisual.className = "scene-visual";
 
-          item.imageArea.replaceChildren(image, saveLink);
+sceneVisual.appendChild(image);
+
+// Create the separate Classic Stickman character
+const characterOverlay = document.createElement("div");
+
+const actionText = (
+  item.scene.animationPrompt + " " + item.scene.characterAction
+).toLowerCase();
+
+let animationClass = "action-idle";
+
+if (actionText.includes("run")) {
+  animationClass = "action-run";
+} else if (actionText.includes("walk")) {
+  animationClass = "action-walk";
+} else if (actionText.includes("jump")) {
+  animationClass = "action-jump";
+} else if (actionText.includes("wave")) {
+  animationClass = "action-wave";
+} else if (actionText.includes("talk")) {
+  animationClass = "action-talk";
+}
+
+characterOverlay.className = `scene-character ${animationClass}`;
+
+characterOverlay.innerHTML = `
+  <svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg">
+
+    <g class="stickman-body">
+      <circle cx="60" cy="30" r="23"
+        fill="white" stroke="black" stroke-width="3"/>
+
+      <circle cx="52" cy="27" r="2.5" fill="black"/>
+      <circle cx="68" cy="27" r="2.5" fill="black"/>
+
+      <path d="M52 39 Q60 45 68 39"
+        fill="none" stroke="black" stroke-width="2"/>
+
+      <path d="M60 53 L60 112"
+        stroke="black" stroke-width="4" stroke-linecap="round"/>
+
+      <g class="stickman-arm-left">
+        <path d="M60 67 L28 94"
+          stroke="black" stroke-width="4" stroke-linecap="round"/>
+      </g>
+
+      <g class="stickman-arm-right">
+        <path d="M60 67 L92 94"
+          stroke="black" stroke-width="4" stroke-linecap="round"/>
+      </g>
+
+      <g class="stickman-leg-left">
+        <path d="M60 112 L35 155"
+          stroke="black" stroke-width="4" stroke-linecap="round"/>
+      </g>
+
+      <g class="stickman-leg-right">
+        <path d="M60 112 L85 155"
+          stroke="black" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </g>
+
+  </svg>
+`;
+
+sceneVisual.appendChild(characterOverlay);
+
+// Save background image
+const saveLink = document.createElement("a");
+saveLink.href = imageUrl;
+saveLink.target = "_blank";
+saveLink.rel = "noopener";
+saveLink.className = "download-btn";
+saveLink.textContent = `Open Scene ${item.scene.sceneNumber} Image to Save`;
+
+item.imageArea.replaceChildren(sceneVisual, saveLink);
           completed++;
 
         } catch (error) {
