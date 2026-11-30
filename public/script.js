@@ -44,26 +44,21 @@ document.getElementById("generateImage").addEventListener("click", async () => {
 
   button.disabled = true;
   button.textContent = "Generating image...";
-
   showMessage(result, "Creating your image...", "This may take a little while.");
 
   try {
     const response = await fetch("/api/generate-image", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt })
     });
 
     if (!response.ok) {
       let errorMessage = "Image generation failed.";
-
       try {
         const errorData = await response.json();
-        errorMessage = errorData.error || errorMessage;
+        errorMessage = errorData.details || errorData.error || errorMessage;
       } catch {}
-
       throw new Error(errorMessage);
     }
 
@@ -79,9 +74,6 @@ document.getElementById("generateImage").addEventListener("click", async () => {
     image.src = imageUrl;
     image.alt = "Generated 2D stickman image";
 
-    const ready = document.createElement("p");
-    ready.textContent = "Your image is ready!";
-
     const link = document.createElement("a");
     link.href = imageUrl;
     link.target = "_blank";
@@ -92,7 +84,7 @@ document.getElementById("generateImage").addEventListener("click", async () => {
     const instructions = document.createElement("p");
     instructions.textContent = "On your iPhone, open the image, tap Share, then Save Image.";
 
-    result.append(heading, image, ready, link, instructions);
+    result.append(heading, image, link, instructions);
 
   } catch (error) {
     showMessage(result, "Something went wrong", error.message);
@@ -123,14 +115,8 @@ document.getElementById("generateStory").addEventListener("click", async () => {
   try {
     const response = await fetch("/api/generate-story", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        story,
-        sceneCount,
-        durationSeconds
-      })
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ story, sceneCount, durationSeconds })
     });
 
     const data = await response.json();
@@ -150,14 +136,14 @@ document.getElementById("generateStory").addEventListener("click", async () => {
       `${data.scenes.length} scenes • ${durationSeconds} seconds each • ${data.totalDurationSeconds} seconds total`;
     result.appendChild(summary);
 
+    const sceneCards = [];
+
     data.scenes.forEach(scene => {
       const card = document.createElement("article");
       card.className = "scene-card";
 
       const heading = document.createElement("h3");
-      heading.textContent =
-        `Scene ${scene.sceneNumber} — ${scene.durationSeconds} seconds`;
-
+      heading.textContent = `Scene ${scene.sceneNumber} — ${scene.durationSeconds} seconds`;
       card.appendChild(heading);
 
       const fields = [
@@ -182,7 +168,97 @@ document.getElementById("generateStory").addEventListener("click", async () => {
         card.appendChild(section);
       });
 
+      const imageArea = document.createElement("div");
+      imageArea.className = "scene-image-area";
+
+      const imageStatus = document.createElement("p");
+      imageStatus.textContent = "Scene image not generated yet.";
+
+      imageArea.appendChild(imageStatus);
+      card.appendChild(imageArea);
+
+      sceneCards.push({ scene, imageArea, imageStatus });
       result.appendChild(card);
+    });
+
+    // Button to generate all scene images
+    const generateImagesButton = document.createElement("button");
+    generateImagesButton.className = "generate-btn";
+    generateImagesButton.textContent = "Generate All Scene Images";
+
+    const progress = document.createElement("p");
+    progress.textContent = "Your scene images will appear above.";
+
+    result.append(generateImagesButton, progress);
+
+    generateImagesButton.addEventListener("click", async () => {
+      generateImagesButton.disabled = true;
+
+      let completed = 0;
+      let failed = 0;
+
+      for (let i = 0; i < sceneCards.length; i++) {
+        const item = sceneCards[i];
+
+        item.imageStatus.textContent =
+          `Generating image ${i + 1} of ${sceneCards.length}...`;
+
+        progress.textContent =
+          `Generating scene ${i + 1} of ${sceneCards.length}. Please keep this page open.`;
+
+        generateImagesButton.textContent =
+          `Generating ${i + 1}/${sceneCards.length}...`;
+
+        try {
+          const imageResponse = await fetch("/api/generate-image", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              prompt: `${item.scene.imagePrompt}. Character action: ${item.scene.characterAction}. Background: ${item.scene.background}.`
+            })
+          });
+
+          if (!imageResponse.ok) {
+            let errorMessage = "Image generation failed.";
+            try {
+              const errorData = await imageResponse.json();
+              errorMessage = errorData.details || errorData.error || errorMessage;
+            } catch {}
+            throw new Error(errorMessage);
+          }
+
+          const imageBlob = await imageResponse.blob();
+          const imageUrl = URL.createObjectURL(imageBlob);
+
+          const image = document.createElement("img");
+          image.src = imageUrl;
+          image.alt = `StickScene image for scene ${item.scene.sceneNumber}`;
+
+          const saveLink = document.createElement("a");
+          saveLink.href = imageUrl;
+          saveLink.target = "_blank";
+          saveLink.rel = "noopener";
+          saveLink.className = "download-btn";
+          saveLink.textContent = `Open Scene ${item.scene.sceneNumber} Image to Save`;
+
+          item.imageArea.replaceChildren(image, saveLink);
+          completed++;
+
+        } catch (error) {
+          item.imageStatus.textContent =
+            `Image failed: ${error.message}`;
+          failed++;
+        }
+
+        progress.textContent =
+          `${completed} images created, ${failed} failed. ${i + 1} of ${sceneCards.length} processed.`;
+      }
+
+      generateImagesButton.textContent = "Generate All Scene Images";
+      generateImagesButton.disabled = false;
+
+      progress.textContent =
+        `Finished! ${completed} images created and ${failed} failed.`;
     });
 
   } catch (error) {
