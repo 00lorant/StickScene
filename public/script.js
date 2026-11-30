@@ -216,7 +216,7 @@ document.getElementById("generateStory").addEventListener("click", async () => {
             body: JSON.stringify({
               prompt: item.scene.background,
               backgroundOnly: true
-           })
+            })
           });
 
           if (!imageResponse.ok) {
