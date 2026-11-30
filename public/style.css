@@ -493,3 +493,26 @@ footer {
   from { transform: translateY(0); }
   to { transform: translateY(-4px); }
 }
+/* Force the stickman to layer over the background */
+.scene-visual {
+  position: relative !important;
+  display: block !important;
+  isolation: isolate;
+}
+
+.scene-visual > img {
+  position: relative !important;
+  z-index: 1 !important;
+  display: block !important;
+  width: 100% !important;
+}
+
+.scene-visual > .scene-character {
+  position: absolute !important;
+  z-index: 10 !important;
+  left: 50% !important;
+  bottom: 7% !important;
+  width: 25% !important;
+  max-width: 120px !important;
+  transform: translateX(-50%) !important;
+}
