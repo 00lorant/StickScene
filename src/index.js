@@ -167,7 +167,7 @@ export default {
           );
         }
 
-        const backgroundOnly = body.backgroundOnly === true;
+        
 
 const characterDesign = backgroundOnly
   ? `
