@@ -93,7 +93,68 @@ document.getElementById("generateImage").addEventListener("click", async () => {
     button.textContent = "Generate Image";
   }
 });
+// StickScene image cache (stores images on this device)
+function openImageCache() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("StickSceneImageCache", 1);
 
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("images")) {
+        db.createObjectStore("images", { keyPath: "key" });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function getCachedImage(key) {
+  try {
+    const db = await openImageCache();
+
+    return await new Promise((resolve, reject) => {
+      const transaction = db.transaction("images", "readonly");
+      const request = transaction.objectStore("images").get(key);
+
+      request.onsuccess = () => {
+        resolve(request.result ? request.result.blob : null);
+        db.close();
+      };
+
+      request.onerror = () => {
+        db.close();
+        reject(request.error);
+      };
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function saveCachedImage(key, blob) {
+  try {
+    const db = await openImageCache();
+
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction("images", "readwrite");
+
+      transaction.objectStore("images").put({
+        key,
+        blob,
+        savedAt: Date.now()
+      });
+
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+
+    db.close();
+  } catch (error) {
+    console.warn("Image could not be cached:", error);
+  }
+}
 // Generate story scenes
 document.getElementById("generateStory").addEventListener("click", async () => {
   const story = document.getElementById("storyPrompt").value.trim();
