@@ -30,7 +30,20 @@ function showMessage(container, title, message) {
 
   container.append(heading, paragraph);
 }
+// AI image usage counter (current session)
+let aiImageRequests = 0;
 
+const usageCounter = document.createElement("p");
+usageCounter.id = "aiUsageCounter";
+usageCounter.textContent = "New AI image requests this session: 0";
+
+document.getElementById("generateImage").after(usageCounter);
+
+function updateUsageCounter() {
+  aiImageRequests++;
+  usageCounter.textContent =
+    `New AI image requests this session: ${aiImageRequests}`;
+}
 // Generate a single image
 document.getElementById("generateImage").addEventListener("click", async () => {
   const prompt = document.getElementById("imagePrompt").value.trim();
