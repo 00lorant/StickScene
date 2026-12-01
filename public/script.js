@@ -43,26 +43,37 @@ document.getElementById("generateImage").addEventListener("click", async () => {
   }
 
   button.disabled = true;
-  button.textContent = "Generating image...";
-  showMessage(result, "Creating your image...", "This may take a little while.");
+  showMessage(result, "Checking saved images...", "Looking for an image already stored on this device.");
 
   try {
-    const response = await fetch("/api/generate-image", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt })
-    });
+    const cacheKey = "single:" + prompt;
+    let imageBlob = await getCachedImage(cacheKey);
 
-    if (!response.ok) {
-      let errorMessage = "Image generation failed.";
-      try {
-        const errorData = await response.json();
-        errorMessage = errorData.details || errorData.error || errorMessage;
-      } catch {}
-      throw new Error(errorMessage);
+    if (imageBlob) {
+      button.textContent = "Loading saved image...";
+    } else {
+      button.textContent = "Generating image...";
+      showMessage(result, "Creating your image...", "This may take a little while.");
+
+      const response = await fetch("/api/generate-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      });
+
+      if (!response.ok) {
+        let errorMessage = "Image generation failed.";
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.details || errorData.error || errorMessage;
+        } catch {}
+        throw new Error(errorMessage);
+      }
+
+      imageBlob = await response.blob();
+      await saveCachedImage(cacheKey, imageBlob);
     }
 
-    const imageBlob = await response.blob();
     const imageUrl = URL.createObjectURL(imageBlob);
 
     result.replaceChildren();
@@ -93,6 +104,7 @@ document.getElementById("generateImage").addEventListener("click", async () => {
     button.textContent = "Generate Image";
   }
 });
+
 // StickScene image cache (stores images on this device)
 function openImageCache() {
   return new Promise((resolve, reject) => {
