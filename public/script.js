@@ -67,7 +67,9 @@ document.getElementById("generateImage").addEventListener("click", async () => {
     } else {
       button.textContent = "Generating image...";
       showMessage(result, "Creating your image...", "This may take a little while.");
-
+     
+      updateUsageCounter();
+      
       const response = await fetch("/api/generate-image", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
