@@ -182,6 +182,58 @@ async function saveCachedImage(key, blob) {
     console.warn("Image could not be cached:", error);
   }
 }
+// Display images saved on this device
+async function loadSavedImages() {
+  const container = document.getElementById("savedImagesResult");
+  container.replaceChildren();
+
+  try {
+    const db = await openImageCache();
+
+    const records = await new Promise((resolve, reject) => {
+      const transaction = db.transaction("images", "readonly");
+      const request = transaction.objectStore("images").getAll();
+
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error);
+      transaction.oncomplete = () => db.close();
+    });
+
+    if (records.length === 0) {
+      showMessage(
+        container,
+        "No saved images yet",
+        "Generate an image and it will be saved here automatically."
+      );
+      return;
+    }
+
+    records.sort((a, b) => b.savedAt - a.savedAt);
+
+    records.forEach(record => {
+      const card = document.createElement("div");
+      const image = document.createElement("img");
+      const link = document.createElement("a");
+
+      const imageUrl = URL.createObjectURL(record.blob);
+
+      image.src = imageUrl;
+      image.alt = "Saved StickScene image";
+      image.style.maxWidth = "100%";
+
+      link.href = imageUrl;
+      link.download = "stickscene-image.png";
+      link.textContent = "Download image";
+
+      card.append(image, link);
+      container.append(card);
+    });
+  } catch (error) {
+    showMessage(container, "Couldn't load images", "Please try again.");
+  }
+}
+
+document.querySelector('[data-tab="saved"]').addEventListener("click", loadSavedImages);
 // Generate story scenes
 document.getElementById("generateStory").addEventListener("click", async () => {
   const story = document.getElementById("storyPrompt").value.trim();
