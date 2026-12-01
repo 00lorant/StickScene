@@ -283,27 +283,35 @@ document.getElementById("generateStory").addEventListener("click", async () => {
           `Generating ${i + 1}/${sceneCards.length}...`;
 
         try {
-          const imageResponse = await fetch("/api/generate-image", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              prompt: item.scene.background,
-              backgroundOnly: true
-            })
-          });
+          const cacheKey = "background:" + item.scene.background;
+let imageBlob = await getCachedImage(cacheKey);
 
-          if (!imageResponse.ok) {
-            let errorMessage = "Image generation failed.";
-            try {
-              const errorData = await imageResponse.json();
-              errorMessage = errorData.details || errorData.error || errorMessage;
-            } catch {}
-            throw new Error(errorMessage);
-          }
+if (imageBlob) {
+  item.imageStatus.textContent = "Using saved image...";
+} else {
+  const imageResponse = await fetch("/api/generate-image", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      prompt: item.scene.background,
+      backgroundOnly: true
+    })
+  });
 
-          const imageBlob = await imageResponse.blob();
-          const imageUrl = URL.createObjectURL(imageBlob);
+  if (!imageResponse.ok) {
+    let errorMessage = "Image generation failed.";
+    try {
+      const errorData = await imageResponse.json();
+      errorMessage = errorData.details || errorData.error || errorMessage;
+    } catch {}
+    throw new Error(errorMessage);
+  }
 
+  imageBlob = await imageResponse.blob();
+  await saveCachedImage(cacheKey, imageBlob);
+}
+
+const imageUrl = URL.createObjectURL(imageBlob);
           const image = document.createElement("img");
 image.src = imageUrl;
 image.alt = `StickScene background for scene ${item.scene.sceneNumber}`;
