@@ -304,6 +304,9 @@ let imageBlob = await getCachedImage(cacheKey);
 if (imageBlob) {
   item.imageStatus.textContent = "Using saved image...";
 } else {
+  
+  updateUsageCounter();
+  
   const imageResponse = await fetch("/api/generate-image", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
