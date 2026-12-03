@@ -516,3 +516,42 @@ footer {
   max-width: 120px !important;
   transform: translateX(-50%) !important;
 }
+/* Saved Images Gallery */
+#savedImagesResult {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+#savedImagesResult > div {
+  background: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#savedImagesResult img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #f2f2f2;
+}
+
+#savedImagesResult a,
+#savedImagesResult button {
+  width: 100%;
+  text-align: center;
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+#savedImagesResult button {
+  background: #e53935;
+  color: white;
+  border: none;
+}
