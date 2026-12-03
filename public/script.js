@@ -182,6 +182,27 @@ async function saveCachedImage(key, blob) {
     console.warn("Image could not be cached:", error);
   }
 }
+// Delete an image from saved storage
+async function deleteCachedImage(key) {
+  try {
+    const db = await openImageCache();
+
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction("images", "readwrite");
+
+      transaction.objectStore("images").delete(key);
+
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+
+    db.close();
+    return true;
+  } catch (error) {
+    console.error("Could not delete image:", error);
+    return false;
+  }
+}
 // Display images saved on this device
 async function loadSavedImages() {
   const container = document.getElementById("savedImagesResult");
