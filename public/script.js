@@ -246,7 +246,19 @@ async function loadSavedImages() {
       link.download = "stickscene-image.png";
       link.textContent = "Download image";
 
-      card.append(image, link);
+      const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.textContent = "Delete";
+
+deleteButton.addEventListener("click", async () => {
+  const deleted = await deleteCachedImage(record.key);
+
+  if (deleted) {
+    loadSavedImages();
+  }
+});
+
+card.append(image, link, deleteButton);
       container.append(card);
     });
   } catch (error) {
