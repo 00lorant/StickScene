@@ -282,7 +282,7 @@ deleteButton.addEventListener("click", async () => {
   }
 });
 
-card.append(image, link, deleteButton);
+card.append(image, link, reuseButton, deleteButton);
       container.append(card);
     });
   } catch (error) {
