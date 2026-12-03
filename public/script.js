@@ -244,7 +244,30 @@ async function loadSavedImages() {
 
       link.href = imageUrl;
       link.download = "stickscene-image.png";
-      link.textContent = "Download image";
+      const reuseButton = document.createElement("button");
+reuseButton.type = "button";
+reuseButton.textContent = "Reuse Image";
+
+reuseButton.addEventListener("click", () => {
+  const prompt = record.key.replace(/^(single:|background:)/, "");
+  document.getElementById("imagePrompt").value = prompt;
+
+  document.querySelector('[data-tab="single"]').click();
+
+  const result = document.getElementById("imageResult");
+  const reusedUrl = URL.createObjectURL(record.blob);
+
+  result.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Your saved image";
+
+  const preview = document.createElement("img");
+  preview.src = reusedUrl;
+  preview.alt = "Reused saved StickScene image";
+
+  result.append(heading, preview);
+});
 
       const deleteButton = document.createElement("button");
 deleteButton.type = "button";
