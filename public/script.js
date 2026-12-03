@@ -291,6 +291,30 @@ card.append(image, link, reuseButton, deleteButton);
 }
 
 document.querySelector('[data-tab="saved"]').addEventListener("click", loadSavedImages);
+// Clear all saved images
+document.getElementById("clearSavedImages").addEventListener("click", async () => {
+  const button = document.getElementById("clearSavedImages");
+  button.disabled = true;
+
+  try {
+    const db = await openImageCache();
+
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction("images", "readwrite");
+      transaction.objectStore("images").clear();
+
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+
+    db.close();
+    loadSavedImages();
+  } catch (error) {
+    alert("Couldn't clear saved images. Please try again.");
+  } finally {
+    button.disabled = false;
+  }
+});
 // Generate story scenes
 document.getElementById("generateStory").addEventListener("click", async () => {
   const story = document.getElementById("storyPrompt").value.trim();
