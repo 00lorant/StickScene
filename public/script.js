@@ -244,6 +244,7 @@ async function loadSavedImages() {
 
       link.href = imageUrl;
       link.download = "stickscene-image.png";
+      link.textContent = "Download image";
       const reuseButton = document.createElement("button");
 reuseButton.type = "button";
 reuseButton.textContent = "Reuse Image";
