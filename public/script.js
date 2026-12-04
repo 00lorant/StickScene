@@ -537,13 +537,64 @@ characterOverlay.innerHTML = `
 
 sceneVisual.appendChild(characterOverlay);
 
-// Save background image
+// Save the complete scene (background + stickman)
+await image.decode();
+
+const canvas = document.createElement("canvas");
+canvas.width = image.naturalWidth;
+canvas.height = image.naturalHeight;
+
+const context = canvas.getContext("2d");
+context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+const svg = characterOverlay.querySelector("svg");
+const svgBlob = new Blob(
+  [new XMLSerializer().serializeToString(svg)],
+  { type: "image/svg+xml" }
+);
+
+const svgUrl = URL.createObjectURL(svgBlob);
+const stickmanImage = new Image();
+
+await new Promise((resolve, reject) => {
+  stickmanImage.onload = resolve;
+  stickmanImage.onerror = reject;
+  stickmanImage.src = svgUrl;
+});
+
+const characterWidth = Math.min(canvas.width * 0.25, 120);
+const characterHeight = characterWidth * 170 / 120;
+
+context.drawImage(
+  stickmanImage,
+  (canvas.width - characterWidth) / 2,
+  canvas.height * 0.93 - characterHeight,
+  characterWidth,
+  characterHeight
+);
+
+URL.revokeObjectURL(svgUrl);
+
+const sceneBlob = await new Promise(resolve =>
+  canvas.toBlob(resolve, "image/png")
+);
+
+if (!sceneBlob) {
+  throw new Error("Could not save the complete scene.");
+}
+
+const sceneKey =
+  "single:Scene " + item.scene.sceneNumber + " - " + item.scene.background;
+
+await saveCachedImage(sceneKey, sceneBlob);
+
+const sceneUrl = URL.createObjectURL(sceneBlob);
+
 const saveLink = document.createElement("a");
-saveLink.href = imageUrl;
-saveLink.target = "_blank";
-saveLink.rel = "noopener";
+saveLink.href = sceneUrl;
+saveLink.download = `StickScene-Scene-${item.scene.sceneNumber}.png`;
 saveLink.className = "download-btn";
-saveLink.textContent = `Open Scene ${item.scene.sceneNumber} Image to Save`;
+saveLink.textContent = `Download Complete Scene ${item.scene.sceneNumber}`;
 
 item.imageArea.replaceChildren(sceneVisual, saveLink);
           completed++;
